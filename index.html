@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics Teacher Appreciation Card - Nexus Tribute 2099</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Orbitron', monospace;
+            background: radial-gradient(ellipse at center, #0f0f2a 0%, #1e1e4d 50%, #0a0a1f 100%);
+            overflow: hidden;
+            cursor: none;
+            user-select: none;
+            height: 100vh;
+        }
+        
+        .custom-cursor {
+            position: fixed; width: 20px; height: 20px;
+            background: radial-gradient(circle, #6600ff, #4400aa);
+            border-radius: 50%; pointer-events: none; z-index: 10000;
+            mix-blend-mode: difference; transition: all 0.1s ease;
+            box-shadow: 0 0 20px #6600ff;
+            animation: cursor-pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes cursor-pulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.5); opacity: 1; }
+        }
+        
+        .main-container {
+            position: relative; width: 100vw; height: 100vh;
+            background: radial-gradient(ellipse at center, #0f0f2a 0%, #1e1e4d 50%, #0a0a1f 100%);
+        }
+        
+        #three-canvas { position: absolute; top: 0; left: 0; z-index: 1; }
+        
+        .teacher-avatar {
+            position: absolute; top: 10%; left: 10%; width: 200px; height: 200px;
+            border-radius: 50%; border: 3px solid #6600ff; overflow: hidden;
+            box-shadow: 0 0 30px #6600ff; animation: avatar-glow 3s ease-in-out infinite alternate;
+            z-index: 10;
+        }
+        
+        .teacher-avatar img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        
+        @keyframes avatar-glow {
+            0% { box-shadow: 0 0 30px #6600ff; transform: scale(1); }
+            100% { box-shadow: 0 0 50px #6600ff; transform: scale(1.05); }
+        }
+        
+        .special-message {
+            position: absolute; bottom: 15%; right: 5%; width: 350px;
+            background: rgba(0, 0, 0, 0.9); border: 3px solid #6600ff; border-radius: 20px;
+            padding: 25px; color: white; font-family: 'Exo 2', sans-serif;
+            box-shadow: 0 0 40px #6600ff, inset 0 0 20px rgba(255,255,255,0.1);
+            animation: message-pulse 4s ease-in-out infinite;
+            backdrop-filter: blur(10px);
+            z-index: 15;
+        }
+        
+        .message-title {
+            font-size: 1.4rem; font-weight: bold; margin-bottom: 15px;
+            text-align: center; color: #6600ff;
+            text-shadow: 0 0 10px #6600ff;
+        }
+        
+        .message-content {
+            font-size: 1rem; line-height: 1.6; text-align: justify;
+            text-shadow: 0 0 5px rgba(255,255,255,0.3);
+        }
+        
+        @keyframes message-pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+        
+        .physics-equations {
+            position: absolute; width: 100%; height: 100%; overflow: hidden;
+            z-index: 3;
+        }
+        
+        .floating-equation {
+            position: absolute; color: #6600ff; font-size: 1.2rem;
+            font-family: 'Orbitron', monospace; animation: equation-float 15s linear infinite;
+            text-shadow: 0 0 10px #6600ff;
+        }
+        
+        @keyframes equation-float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+        
+        .gravity-orb {
+            position: absolute; width: 50px; height: 50px; border-radius: 50%;
+            background: radial-gradient(circle, #6600ff, #4400aa);
+            box-shadow: 0 0 20px #6600ff; animation: gravity-orbit 8s linear infinite;
+            top: 50%; left: 50%; transform: translate(-50%, -50%);
+        }
+        
+        @keyframes gravity-orbit {
+            0% { transform: translate(-50%, -50%) rotate(0deg) translateX(150px) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg) translateX(150px) rotate(-360deg); }
+        }
+        
+        .thank-you-hologram {
+            position: absolute; top: 30%; left: 60%; transform: translate(-50%, -50%);
+            font-size: 3rem; font-weight: 900; background: linear-gradient(45deg, #6600ff, #8844ff, #6600ff);
+            background-size: 300% 300%; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-align: center; animation: rainbow-shift 3s ease-in-out infinite;
+            z-index: 10;
+        }
+        
+        @keyframes rainbow-shift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        
+        .physics-title {
+            position: absolute; top: 5%; left: 50%; transform: translateX(-50%);
+            font-size: 2.5rem; font-weight: 900; color: #6600ff;
+            text-shadow: 0 0 30px #6600ff; text-align: center;
+            animation: title-glow 2s ease-in-out infinite alternate;
+            z-index: 10;
+        }
+        
+        @keyframes title-glow {
+            0% { text-shadow: 0 0 30px #6600ff; }
+            100% { text-shadow: 0 0 50px #6600ff, 0 0 80px #8844ff; }
+        }
+        
+        .quantum-grid {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(102, 0, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(102, 0, 255, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: grid-pulse 4s ease-in-out infinite;
+            z-index: 2;
+        }
+        
+        @keyframes grid-pulse {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 0.5; }
+        }
+        
+        .atom-structure {
+            position: absolute; top: 20%; right: 15%; width: 200px; height: 200px;
+            z-index: 8;
+        }
+        
+        .nucleus {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 20px; height: 20px; background: #6600ff; border-radius: 50%;
+            box-shadow: 0 0 20px #6600ff;
+        }
+        
+        .electron-orbit {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            border: 2px solid #6600ff; border-radius: 50%; animation: orbit-spin 4s linear infinite;
+        }
+        
+        .electron {
+            position: absolute; width: 8px; height: 8px; background: #8844ff;
+            border-radius: 50%; top: -4px; left: 50%; transform: translateX(-50%);
+            box-shadow: 0 0 10px #8844ff;
+        }
+        
+        @keyframes orbit-spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        
+        .particle {
+            position: absolute; background: radial-gradient(circle, #6600ff, transparent);
+            border-radius: 50%; animation: particle-float 6s ease-in-out infinite;
+        }
+        
+        @keyframes particle-float {
+            0%, 100% { transform: translateY(0px) translateX(0px); opacity: 0.3; }
+            25% { transform: translateY(-20px) translateX(10px); opacity: 1; }
+            50% { transform: translateY(-10px) translateX(-15px); opacity: 0.7; }
+            75% { transform: translateY(-30px) translateX(5px); opacity: 0.9; }
+        }
+        
+        .home-button {
+            position: absolute; bottom: 20px; right: 20px; padding: 15px 30px;
+            background: linear-gradient(45deg, #6600ff, #8844ff); color: white; border: none;
+            border-radius: 25px; font-family: 'Orbitron', monospace; font-size: 1rem; font-weight: bold;
+            cursor: pointer; transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(102, 0, 255, 0.5);
+            z-index: 20;
+        }
+        
+        .home-button:hover { 
+            transform: scale(1.1); 
+            box-shadow: 0 0 30px rgba(102, 0, 255, 0.8); 
+        }
+        
+        /* Touch Device Interaction Optimization */
+        @media (hover: none) and (pointer: coarse) {
+            .custom-cursor {
+                display: none;
+            }
+            
+            /* Ensure all interactive elements have appropriate touch targets */
+            .home-button {
+                min-width: 44px;
+                min-height: 44px;
+                padding: 12px 18px;
+                -webkit-tap-highlight-color: transparent;
+                touch-action: manipulation;
+            }
+            
+            /* Hide complex animations on touch devices for better performance */
+            .particle,
+            .quantum-grid,
+            .physics-equations,
+            .gravity-orb {
+                display: none !important;
+            }
+            
+            /* Simplify animations on touch devices */
+            .avatar-glow,
+            .message-pulse,
+            .cursor-pulse,
+            .title-glow,
+            .rainbow-shift,
+            .grid-pulse,
+            .particle-float,
+            .equation-float,
+            .gravity-orbit,
+            .orbit-spin,
+            .nucleus-glow {
+                animation: none !important;
+            }
+            
+            /* Ensure proper scrolling on touch devices */
+            body,
+            .main-container {
+                -webkit-overflow-scrolling: touch;
+                touch-action: manipulation;
+                -webkit-text-size-adjust: 100%;
+            }
+            
+            /* Adjust positioning for touch devices */
+            .special-message {
+                max-height: 40%;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+        
+        /* Ensure minimum touch target sizes */
+        .home-button {
+            min-width: 44px;
+            min-height: 44px;
+            /* Add visual feedback for touch interactions */
+            transition: all 0.2s ease;
+        }
+        
+        .home-button:active {
+            transform: scale(0.95);
+            opacity: 0.8;
+        }
+        
+        /* Mobile (≤599px) */
+        @media (max-width: 599px) {
+            .physics-title { font-size: 1.8rem; top: 3%; }
+            .thank-you-hologram { font-size: 1.5rem; top: 25%; left: 50%; transform: translateX(-50%); }
+            .teacher-avatar { width: 120px; height: 120px; top: 12%; left: 5%; }
+            .special-message { width: 90%; max-width: 280px; bottom: 15%; right: 5%; padding: 15px; left: 50%; transform: translateX(-50%); }
+            .message-title { font-size: 1.1rem; }
+            .message-content { font-size: 0.9rem; }
+            .atom-structure { width: 120px; height: 120px; top: 15%; right: 5%; }
+            .electron-orbit { width: 50px; height: 50px; }
+            .electron-orbit:nth-child(3) { width: 80px; height: 80px; }
+            .electron-orbit:nth-child(4) { width: 100px; height: 100px; }
+            .quantum-grid { background-size: 30px 30px; }
+            .floating-equation { font-size: 1rem; }
+            .physics-equations { display: none; } /* Hide on mobile for better performance */
+            /* Ensure no overlapping on mobile */
+            .special-message { z-index: 100; }
+            .home-button { z-index: 101; bottom: 10px; right: 10px; padding: 10px 15px; font-size: 0.8rem; }
+        }
+        
+        /* Tablet (600px–1023px) */
+        @media (min-width: 600px) and (max-width: 1023px) {
+            .physics-title { font-size: 2.2rem; top: 4%; }
+            .thank-you-hologram { font-size: 2.5rem; top: 30%; left: 60%; }
+            .teacher-avatar { width: 160px; height: 160px; top: 12%; left: 8%; }
+            .special-message { width: 320px; bottom: 18%; right: 5%; padding: 20px; }
+            .message-title { font-size: 1.2rem; }
+            .message-content { font-size: 0.95rem; }
+            .atom-structure { width: 160px; height: 160px; top: 18%; right: 8%; }
+            .home-button { bottom: 15px; right: 15px; padding: 12px 20px; font-size: 0.9rem; }
+            /* Ensure proper spacing on tablets */
+            .special-message { z-index: 100; }
+        }
+        
+        /* Desktop (≥1024px) - Original design */
+        @media (min-width: 1024px) {
+            .physics-title { font-size: 2.5rem; top: 5%; }
+            .thank-you-hologram { font-size: 3rem; top: 30%; left: 60%; }
+            .teacher-avatar { width: 200px; height: 200px; top: 10%; left: 10%; }
+            .special-message { width: 350px; bottom: 15%; right: 5%; padding: 25px; }
+            .atom-structure { width: 200px; height: 200px; top: 20%; right: 15%; }
+            .home-button { bottom: 20px; right: 20px; padding: 15px 30px; font-size: 1rem; }
+        }
+        
+        /* Very small screens (≤350px) */
+        @media (max-width: 350px) {
+            .physics-title { font-size: 1.5rem; top: 2%; }
+            .thank-you-hologram { font-size: 1.2rem; top: 22%; }
+            .teacher-avatar { width: 100px; height: 100px; top: 10%; left: 3%; }
+            .special-message { width: 95%; max-width: 250px; bottom: 10%; padding: 12px; }
+            .message-title { font-size: 1rem; }
+            .message-content { font-size: 0.8rem; }
+            .atom-structure { width: 80px; height: 80px; top: 12%; right: 3%; }
+            .electron-orbit { width: 30px; height: 30px; }
+            .electron-orbit:nth-child(3) { width: 50px; height: 50px; }
+            .electron-orbit:nth-child(4) { width: 70px; height: 70px; }
+            .floating-equation { font-size: 0.8rem; }
+            .home-button { bottom: 5px; right: 5px; padding: 8px 12px; font-size: 0.75rem; min-width: 80px; }
+            /* Ensure visibility on very small screens */
+            .special-message { z-index: 100; }
+        }
+        
+        /* Mobile-friendly pragmatic tweaks */
+        @media (hover: none) and (pointer: coarse) {
+  .custom-cursor, .cursor-trail { display: none !important; }
+  .physics-equations, .particle, .quantum-grid, .gravity-orb { display: none !important; }
+  body, .main-container { overflow: auto; touch-action: manipulation; -webkit-overflow-scrolling: touch; }
+  #three-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+  .special-message { left: 50%; right: auto; transform: translateX(-50%); width: calc(100% - 40px); max-width: 620px; bottom: 12%; padding: 14px; }
+  .teacher-avatar { position: relative; top: auto; left: auto; margin: 12px auto 0; display: block; width: clamp(88px, 18vw, 160px); height: clamp(88px, 18vw, 160px); }
+  .thank-you-hologram { left: 50%; transform: translateX(-50%); top: auto; bottom: 48%; font-size: clamp(1rem, 6vw, 2.2rem); }
+  .home-button { min-width: 44px; padding: 12px 18px; }
+  .avatar-glow, .message-pulse, .cursor-pulse, .orbit-spin { animation: none !important; }
+  /* Ensure proper stacking on touch devices */
+  .special-message { z-index: 100; }
+  .home-button { z-index: 101; }
+}
+
+@media (max-width: 420px) {
+  .special-message { padding: 12px; font-size: 0.95rem; }
+  .message-title { font-size: 1rem; }
+  .message-content { font-size: 0.9rem; }
+  /* Ensure message fits on small screens */
+  .special-message { z-index: 100; }
+}
+    </style>
+    <script>
+        /**
+         * Responsive Auto-Adjustment System for Teacher Cards
+         * Automatically adjusts all element sizes based on page dimensions
+         */
+        (function() {
+            'use strict';
+            
+            // Configuration for different screen sizes
+            const breakpoints = {
+                mobile: 599,
+                tablet: 1023,
+                desktop: 1024
+            };
+            
+            // Elements that need adjustment
+            const adjustableElements = {
+                message: '.special-message',
+                title: '.cyber-title, .math-title, .chemistry-title, .physics-title, .english-title, .urdu-title, .pakistan-studies-title',
+                avatar: '.hologram-avatar, .teacher-avatar',
+                button: '.view-card-btn',
+                console: '.cyber-console',
+                orbit: '.orbiting-name-container'
+            };
+            
+            // Initialize responsive adjustments
+            function initResponsiveAdjustments() {
+                console.log('Responsive system: initResponsiveAdjustments called');
+                adjustForScreenSize();
+                window.addEventListener('resize', debounce(adjustForScreenSize, 100));
+                console.log('Responsive system: Event listener added for resize');
+            }
+            
+            // Adjust elements based on current screen size
+            function adjustForScreenSize() {
+                console.log('Responsive system: adjustForScreenSize called with dimensions', window.innerWidth, 'x', window.innerHeight);
+                const width = window.innerWidth;
+                const height = window.innerHeight;
+                
+                // Calculate proportional sizes based on viewport
+                const widthPercent = width / 100;
+                const heightPercent = height / 100;
+                
+                // Apply adjustments to all elements
+                adjustAllElements(width, height, widthPercent, heightPercent);
+                
+                // Apply universal adjustments
+                adjustUniversalElements(width, height);
+                
+                // Adjust element positioning to prevent overlap
+                adjustElementPositioning(width, height);
+            }
+            
+            // Adjust all elements based on page dimensions
+            function adjustAllElements(width, height, widthPercent, heightPercent) {
+                console.log('Responsive system: adjustAllElements called');
+                // Adjust message box
+                const message = document.querySelector(adjustableElements.message);
+                console.log('Responsive system: Message element found:', message);
+                if (message) {
+                    message.style.width = Math.min(width * 0.3, 350) + 'px';
+                    message.style.maxWidth = '90%';
+                    message.style.left = width > 768 ? 'auto' : '50%';
+                    message.style.right = width > 768 ? '5%' : 'auto';
+                    message.style.transform = width > 768 ? 'none' : 'translateX(-50%)';
+                    message.style.padding = Math.max(15, height * 0.02) + 'px';
+                }
+                
+                // Adjust titles
+                const titles = document.querySelectorAll(adjustableElements.title);
+                titles.forEach(title => {
+                    title.style.fontSize = Math.max(20, Math.min(width * 0.03, height * 0.05)) + 'px';
+                });
+                
+                // Adjust avatars
+                const avatars = document.querySelectorAll(adjustableElements.avatar);
+                avatars.forEach(avatar => {
+                    const size = Math.max(80, Math.min(width * 0.15, height * 0.2, 200));
+                    avatar.style.width = size + 'px';
+                    avatar.style.height = size + 'px';
+                });
+                
+                // Adjust buttons
+                const buttons = document.querySelectorAll(adjustableElements.button);
+                console.log('Responsive system: Buttons found:', buttons.length);
+                buttons.forEach(button => {
+                    button.style.padding = (Math.max(8, height * 0.015)) + 'px ' + (Math.max(15, width * 0.02)) + 'px';
+                    button.style.fontSize = Math.max(12, Math.min(width * 0.012, height * 0.025)) + 'px';
+                });
+                
+                // Adjust orbiting name container
+                const orbitContainers = document.querySelectorAll(adjustableElements.orbit);
+                orbitContainers.forEach(container => {
+                    const size = Math.max(150, Math.min(width * 0.3, height * 0.4, 350));
+                    container.style.width = size + 'px';
+                    container.style.height = size + 'px';
+                });
+                
+                // Adjust console if exists
+                const consoles = document.querySelectorAll(adjustableElements.console);
+                consoles.forEach(console => {
+                    console.style.width = Math.min(width * 0.4, 450) + 'px';
+                    console.style.height = Math.min(height * 0.4, 300) + 'px';
+                    console.style.padding = Math.max(10, width * 0.01) + 'px';
+                });
+                
+                // Adjust element positioning to prevent overlap
+                adjustElementPositioning(width, height);
+                
+                // Adjust all other elements with proportional sizing
+                adjustProportionalElements(width, height, widthPercent, heightPercent);
+            }
+            
+            // Adjust elements with proportional sizing
+            function adjustProportionalElements(width, height, widthPercent, heightPercent) {
+                // Adjust all elements with class names containing 'element', 'item', 'box', 'card'
+                const proportionalElements = document.querySelectorAll('[class*="element"], [class*="item"], [class*="box"], [class*="card"], .floating-equation, .poetry-line, .formula, .particle');
+                
+                proportionalElements.forEach(element => {
+                    // Skip if element has fixed sizing
+                    if (element.style.position === 'fixed' || element.style.position === 'absolute') {
+                        return;
+                    }
+                    
+                    // Adjust font sizes
+                    const currentFontSize = window.getComputedStyle(element).fontSize;
+                    if (currentFontSize) {
+                        const fontSizeNum = parseFloat(currentFontSize);
+                        if (!isNaN(fontSizeNum) && fontSizeNum > 0) {
+                            element.style.fontSize = Math.max(10, fontSizeNum * (width / 1200)) + 'px';
+                        }
+                    }
+                    
+                    // Adjust padding
+                    const currentPadding = window.getComputedStyle(element).padding;
+                    if (currentPadding && currentPadding !== '0px') {
+                        element.style.padding = Math.max(5, width * 0.01) + 'px';
+                    }
+                });
+                
+                // Adjust all floating elements
+                const floatingElements = document.querySelectorAll('.particle, .floating-script, .formula, .floating-equation');
+                floatingElements.forEach(element => {
+                    // Adjust size based on viewport
+                    const size = Math.max(5, Math.min(width * 0.02, 20));
+                    element.style.width = size + 'px';
+                    element.style.height = size + 'px';
+                });
+            }
+            
+            // Universal adjustments for all screen sizes
+            function adjustUniversalElements(width, height) {
+                // Ensure elements don't overlap
+                preventOverlapping();
+                
+                // Adjust for very small screens
+                if (width <= 350) {
+                    adjustForVerySmallScreens();
+                }
+                
+                // Adjust for landscape orientation
+                if (width > height) {
+                    adjustForLandscape();
+                }
+                
+                // Adjust for touch devices
+                if (isTouchDevice()) {
+                    adjustForTouchDevices();
+                }
+            }
+            
+            // Prevent elements from overlapping
+            function preventOverlapping() {
+                // Add z-index management to ensure proper layering
+                const elements = document.querySelectorAll('.special-message, .hologram-avatar, .teacher-avatar, .cyber-console, .orbiting-name-container, .atom-structure, .gravity-orb, .physics-equations, .thank-you-hologram, .physics-title');
+                let zIndex = 1000;
+                
+                elements.forEach(element => {
+                    if (element.style.zIndex === '') {
+                        element.style.zIndex = zIndex;
+                        zIndex += 10;
+                    }
+                });
+                
+                // Ensure message box is always on top
+                const messageBox = document.querySelector('.special-message');
+                if (messageBox) {
+                    messageBox.style.zIndex = '2000';
+                }
+                
+                // Ensure title is visible
+                const title = document.querySelector('.physics-title');
+                if (title) {
+                    title.style.zIndex = '1500';
+                }
+            }
+            
+            // Adjustments for very small screens
+            function adjustForVerySmallScreens() {
+                // Hide non-critical elements
+                const nonCriticalElements = document.querySelectorAll('.system-monitor, .computer-components, .neural-network-3d');
+                nonCriticalElements.forEach(element => {
+                    element.style.display = 'none';
+                });
+                
+                // Adjust font sizes
+                const contents = document.querySelectorAll('.message-content');
+                contents.forEach(content => {
+                    content.style.fontSize = Math.max(12, window.innerWidth * 0.025) + 'px';
+                });
+            }
+            
+            // Adjustments for landscape orientation
+            function adjustForLandscape() {
+                // Adjust positioning for better landscape viewing
+                const messages = document.querySelectorAll('.special-message');
+                messages.forEach(message => {
+                    message.style.bottom = '5%';
+                });
+            }
+            
+            // Adjust element positioning to prevent overlap
+            function adjustElementPositioning(width, height) {
+                // Adjust thank you hologram positioning
+                const thankYouHologram = document.querySelector('.thank-you-hologram');
+                if (thankYouHologram) {
+                    // Move hologram to avoid overlapping with other elements
+                    if (width < 768) {
+                        thankYouHologram.style.top = '20%';
+                        thankYouHologram.style.left = '50%';
+                        thankYouHologram.style.transform = 'translateX(-50%)';
+                    } else {
+                        thankYouHologram.style.top = '30%';
+                        thankYouHologram.style.left = '60%';
+                        thankYouHologram.style.transform = 'translate(-50%, -50%)';
+                    }
+                }
+                
+                // Ensure special message doesn't overlap with other elements
+                const specialMessage = document.querySelector('.special-message');
+                if (specialMessage) {
+                    if (width < 768) {
+                        // On mobile, center the message and move it up
+                        specialMessage.style.left = '50%';
+                        specialMessage.style.right = 'auto';
+                        specialMessage.style.transform = 'translateX(-50%)';
+                        specialMessage.style.bottom = '30%';
+                    } else {
+                        // On desktop, position as originally designed
+                        specialMessage.style.left = 'auto';
+                        specialMessage.style.right = '5%';
+                        specialMessage.style.transform = 'none';
+                        specialMessage.style.bottom = '15%';
+                    }
+                }
+            }
+            
+            // Adjustments for touch devices
+            function adjustForTouchDevices() {
+                // Add visual feedback for touch interactions
+                const interactiveElements = document.querySelectorAll('button, .teacher-card, .view-card-btn');
+                interactiveElements.forEach(element => {
+                    element.addEventListener('touchstart', function() {
+                        this.style.transform = 'scale(0.95)';
+                        this.style.opacity = '0.8';
+                    });
+                    
+                    element.addEventListener('touchend', function() {
+                        this.style.transform = '';
+                        this.style.opacity = '';
+                    });
+                });
+                
+                // Ensure adequate touch targets
+                const smallElements = document.querySelectorAll('.view-card-btn');
+                smallElements.forEach(element => {
+                    if (element.offsetWidth < 44 || element.offsetHeight < 44) {
+                        element.style.minWidth = '44px';
+                        element.style.minHeight = '44px';
+                    }
+                });
+            }
+            
+            // Check if device is touch-enabled
+            function isTouchDevice() {
+                return 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+            }
+            
+            // Utility function to debounce resize events
+            function debounce(func, wait) {
+                let timeout;
+                return function executedFunction(...args) {
+                    console.log('Responsive system: Debounce triggered');
+                    const later = () => {
+                        console.log('Responsive system: Debounced function executed');
+                        clearTimeout(timeout);
+                        func(...args);
+                    };
+                    clearTimeout(timeout);
+                    timeout = setTimeout(later, wait);
+                };
+            }
+            
+            // Initialize when DOM is loaded
+            console.log('Responsive system: Document ready state is', document.readyState);
+            if (document.readyState === 'loading') {
+                console.log('Responsive system: Adding DOMContentLoaded listener');
+                document.addEventListener('DOMContentLoaded', function() {
+                    console.log('Responsive system: DOMContentLoaded event fired');
+                    initResponsiveAdjustments();
+                });
+            } else {
+                console.log('Responsive system: Initializing immediately');
+                initResponsiveAdjustments();
+            }
+            
+            // Export for global use
+            window.ResponsiveAdjuster = {
+                adjust: adjustForScreenSize
+            };
+        })();
+    </script>
+</head>
+<body>
+    <div class="custom-cursor"></div>
+    
+    <div class="main-container">
+        <!-- Quantum Grid -->
+        <div class="quantum-grid"></div>
+        
+        <canvas id="three-canvas"></canvas>
+        
+        <div class="physics-title">⚡ PHYSICS APPRECIATION ⚡</div>
+        
+        <div class="teacher-avatar">
+            <img src="Physics Teacher.png" alt="Physics Teacher">
+        </div>
+        
+        <div class="special-message">
+            <div class="message-title">⚡ Physics Teacher</div>
+            <div class="message-content">
+                Miss Faria, aap ki Physics ki class hamesha samajhne aur sochnay ka naya tareeqa deti hai. Aap ki rehnumai aur support bohat qabil-e-tareef hai.
+            </div>
+        </div>
+        
+        <div class="physics-equations" id="physicsEquations"></div>
+        
+        <div class="gravity-orb"></div>
+        
+        <div class="atom-structure">
+            <div class="nucleus"></div>
+            <div class="electron-orbit" style="width: 80px; height: 80px;">
+                <div class="electron"></div>
+            </div>
+            <div class="electron-orbit" style="width: 120px; height: 120px; animation-duration: 6s;">
+                <div class="electron"></div>
+            </div>
+            <div class="electron-orbit" style="width: 160px; height: 160px; animation-duration: 8s;">
+                <div class="electron"></div>
+            </div>
+        </div>
+        
+        <div class="thank-you-hologram">
+            E=mc²<br>THANK YOU!
+        </div>
+        
+
+    </div>
+
+    <script>
+        // Log when second script block starts
+        console.log('Second script block started');
+        let scene, camera, renderer, stars = [];
+        
+        // Enhanced Cursor with Trails
+        const cursor = document.querySelector('.custom-cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Second script block: DOMContentLoaded event fired');
+            initThreeJS();
+            initPhysicsElements();
+            createParticles();
+        });
+        
+        function initThreeJS() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('three-canvas'), alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            
+            // Create starfield
+            const starGeometry = new THREE.BufferGeometry();
+            const starMaterial = new THREE.PointsMaterial({ color: 0x6600ff, size: 2 });
+            
+            const starVertices = [];
+            for (let i = 0; i < 1000; i++) {
+                starVertices.push(
+                    THREE.MathUtils.randFloatSpread(2000),
+                    THREE.MathUtils.randFloatSpread(2000),
+                    THREE.MathUtils.randFloatSpread(2000)
+                );
+            }
+            
+            starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
+            const starField = new THREE.Points(starGeometry, starMaterial);
+            scene.add(starField);
+            
+            camera.position.z = 5;
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                starField.rotation.x += 0.001;
+                starField.rotation.y += 0.001;
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+        
+        function initPhysicsElements() {
+            createPhysicsEquations();
+        }
+        
+        function createPhysicsEquations() {
+            const container = document.getElementById('physicsEquations');
+            if (!container) {
+                console.warn('Physics equations container not found');
+                return;
+            }
+            
+            const equations = ['E=mc²', 'F=ma', 'V=IR', 'P=mv', 'ω=2πf', 'Q=mcΔT', 'PV=nRT'];
+            
+            equations.forEach((eq, index) => {
+                const eqElement = document.createElement('div');
+                eqElement.className = 'floating-equation';
+                eqElement.textContent = eq;
+                eqElement.style.left = Math.random() * 80 + '%';
+                eqElement.style.animationDelay = index * 2 + 's';
+                container.appendChild(eqElement);
+            });
+        }
+        
+        function createParticles() {
+            const container = document.querySelector('.main-container');
+            
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.cssText = `
+                    width: ${Math.random() * 4 + 2}px;
+                    height: ${Math.random() * 4 + 2}px;
+                    left: ${Math.random() * 100}%;
+                    top: ${Math.random() * 100}%;
+                    animation-delay: ${Math.random() * 6}s;
+                `;
+                container.appendChild(particle);
+            }
+        }
+        
+        // Window resize handler
+        window.addEventListener('resize', () => {
+            console.log('Second script block: Window resize event fired');
+            if (camera && renderer) {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        });
+    </script>
+</body>
+</html>            const container = document.querySelector('.main-container');
+            
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.cssText = `
+                    width: ${Math.random() * 4 + 2}px;
+                    height: ${Math.random() * 4 + 2}px;
+                    left: ${Math.random() * 100}%;
+                    top: ${Math.random() * 100}%;
+                    animation-delay: ${Math.random() * 6}s;
+                `;
+                container.appendChild(particle);
+            }
+        }
+        
+        // Window resize handler
+        window.addEventListener('resize', () => {
+            console.log('Second script block: Window resize event fired');
+            if (camera && renderer) {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        });
+    </script>
+</body>
+</html>
